@@ -209,10 +209,13 @@
     });
   }
   // 上級の3問（むずかしいだけ・今日の5問の標識とは別の、見分けがむずかしい標識から）
+  const HARD_FROM = "2026-12-23";
   function hardTags(date) {
     const day = dailyTags(date).map((t) => t.split("|")[2]), R = rng(seedOf("hard:" + date));
     const sids = pickN(R, SIGNS.filter((s) => s.lv >= 1 && !day.includes(s.id)).map((s) => s.id), 3);
-    return sids.map((sid, i) => `h${R() < 0.5 ? 0 : 1}|${date}:h${i}|${sid}`);
+    // 2026-12-23 から、上級の問い方は1日ごとに交互（前の日の上級と同じ問い方にならない）。それより前の日は作ったときのまま。標識（sids）の選び方は同じ
+    const alt = Math.round(Date.parse(date + "T00:00:00Z") / 864e5) % 2;
+    return sids.map((sid, i) => { const r = R(); return `h${date >= HARD_FROM ? alt : r < 0.5 ? 0 : 1}|${date}:h${i}|${sid}`; });
   }
   // 絵（svg）。label は読み上げ用の名前（省くと絵の説明）
   const svgOf = (id, cls = "sign", label) => { const s = SBY[id]; if (!s) return ""; return `<svg class="${cls}" viewBox="0 0 100 100" role="img" aria-label="${(label || s.look).replace(/"/g, "&quot;")}" focusable="false">${s.d}</svg>`; };
