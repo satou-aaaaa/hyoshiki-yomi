@@ -82,6 +82,18 @@ const S = G.SBY, ALL = G.SIGNS.length;
     if (i < 60) [...ds, ...hs].forEach((x) => cover.add(x));
   }
   check("今日の5問（やさしい2・ふつう2・むずかしい1、標識は全部ちがう、問い方は交互）と上級（むずかしい3・今日の標識と別）を3年分作れる", bad.length === 0, bad.slice(0, 5).join(","));
+  // 上級の問い方は 2026-12-23 から1日ごとに交互（前の日の上級と同じ問い方を出さない）。過去の日（〜12-22）は作ったときのまま。game-fun の「前の日の上級と同じ種類」の見張り
+  {
+    let prevT = null, same = 0, mixed = 0;
+    for (let i = 0; i < 365; i++) {
+      const d = new Date(Date.parse("2026-12-23") + i * 864e5).toISOString().slice(0, 10), ks = new Set(G.hardTags(d).map((t) => t.split("|")[0]));
+      if (ks.size !== 1) mixed++;
+      if (prevT !== null && ks.has(prevT)) same++;
+      prevT = [...ks][0];
+    }
+    check("上級（2026-12-23 から）は1日の問い方が1種類で、前の日と同じ問い方の日が無い（1年分）", same === 0 && mixed === 0, `同じ${same}日・まじり${mixed}日`);
+    check("上級（〜2026-12-22）は作ったときのまま（直した決まりは明日以降の日から）", G.hardTags("2026-12-22").join(" ") === "h0|2026-12-22:h0|202 h1|2026-12-22:h1|209-2 h1|2026-12-22:h2|214", G.hardTags("2026-12-22").join(" "));
+  }
   check("2か月のうちに標識の8割以上が出る・前の日と同じ組の日が無い", cover.size >= ALL * 0.8 && sameAsPrev === 0, `${cover.size}/${ALL}枚・前の日と同じ ${sameAsPrev}日`);
 }
 
